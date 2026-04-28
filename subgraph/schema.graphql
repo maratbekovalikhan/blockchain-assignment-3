@@ -1,0 +1,228 @@
+# Token entities for ERC-1155 GameItems
+type Token @entity {
+  id: ID!
+  contract: Bytes!
+  tokenId: BigInt!
+  tokenType: TokenType!
+  owner: Account!
+  balance: BigInt!
+  metadataURI: String!
+  totalSupply: BigInt!
+  createdAt: BigInt!
+  updatedAt: BigInt!
+}
+
+enum TokenType {
+  FUNGIBLE
+  NON_FUNGIBLE
+}
+
+type Account @entity {
+  id: ID!
+  address: Bytes!
+  tokens: [Token!]! @derivedFrom(field: "owner")
+  tokenBalances: [TokenBalance!]! @derivedFrom(field: "account")
+  totalValue: BigDecimal!
+  createdAt: BigInt!
+  updatedAt: BigInt!
+}
+
+type TokenBalance @entity {
+  id: ID!
+  account: Account!
+  token: Token!
+  balance: BigInt!
+  lastUpdated: BigInt!
+}
+
+type Transfer @entity {
+  id: ID!
+  from: Bytes!
+  to: Bytes!
+  operator: Bytes!
+  tokenIds: [BigInt!]!
+  values: [BigInt!]!
+  transactionHash: Bytes!
+  blockNumber: BigInt!
+  timestamp: BigInt!
+  gasUsed: BigInt!
+}
+
+type ItemCrafted @entity {
+  id: ID!
+  crafter: Bytes!
+  recipient: Bytes!
+  itemId: BigInt!
+  burnedResources: [BigInt!]!
+  burnedAmounts: [BigInt!]!
+  transactionHash: Bytes!
+  blockNumber: BigInt!
+  timestamp: BigInt!
+  gasUsed: BigInt!
+}
+
+# Vault entities for ERC-4626
+type Vault @entity {
+  id: ID!
+  contract: Bytes!
+  name: String!
+  symbol: String!
+  asset: Bytes!
+  totalAssets: BigDecimal!
+  totalSupply: BigDecimal!
+  yieldRate: BigInt!
+  lastHarvestTime: BigInt!
+  pricePerShare: BigDecimal!
+  depositCount: BigInt!
+  withdrawalCount: BigInt!
+  createdAt: BigInt!
+  updatedAt: BigInt!
+}
+
+type VaultShare @entity {
+  id: ID!
+  vault: Vault!
+  owner: Account!
+  balance: BigDecimal!
+  lastUpdated: BigInt!
+}
+
+type Deposit @entity {
+  id: ID!
+  vault: Vault!
+  depositor: Bytes!
+  receiver: Bytes!
+  assets: BigDecimal!
+  shares: BigDecimal!
+  transactionHash: Bytes!
+  blockNumber: BigInt!
+  timestamp: BigInt!
+  gasUsed: BigInt!
+}
+
+type Withdrawal @entity {
+  id: ID!
+  vault: Vault!
+  owner: Bytes!
+  receiver: Bytes!
+  assets: BigDecimal!
+  shares: BigDecimal!
+  transactionHash: Bytes!
+  blockNumber: BigInt!
+  timestamp: BigInt!
+  gasUsed: BigInt!
+}
+
+type Harvest @entity {
+  id: ID!
+  vault: Vault!
+  yieldAmount: BigDecimal!
+  newTotalAssets: BigDecimal!
+  yieldRate: BigInt!
+  transactionHash: Bytes!
+  blockNumber: BigInt!
+  timestamp: BigInt!
+  gasUsed: BigInt!
+}
+
+# PriceDependentVault entities
+type PriceDependentVault @entity {
+  id: ID!
+  contract: Bytes!
+  name: String!
+  symbol: String!
+  asset: Bytes!
+  priceFeed: Bytes!
+  priceThreshold: BigInt!
+  currentPrice: BigInt!
+  withdrawalsEnabled: Boolean!
+  totalAssets: BigDecimal!
+  totalSupply: BigDecimal!
+  pricePerShare: BigDecimal!
+  lastPriceUpdate: BigInt!
+  withdrawalBlockedCount: BigInt!
+  priceThresholdBreachedCount: BigInt!
+  createdAt: BigInt!
+  updatedAt: BigInt!
+}
+
+type PriceThreshold @entity {
+  id: ID!
+  vault: PriceDependentVault!
+  threshold: BigInt!
+  oldThreshold: BigInt!
+  updatedAt: BigInt!
+  transactionHash: Bytes!
+  blockNumber: BigInt!
+}
+
+type WithdrawalBlocked @entity {
+  id: ID!
+  vault: PriceDependentVault!
+  owner: Bytes!
+  currentPrice: BigInt!
+  threshold: BigInt!
+  attemptedAssets: BigDecimal!
+  attemptedShares: BigDecimal!
+  transactionHash: Bytes!
+  blockNumber: BigInt!
+  timestamp: BigInt!
+}
+
+type PriceThresholdBreached @entity {
+  id: ID!
+  vault: PriceDependentVault!
+  currentPrice: BigInt!
+  threshold: BigInt!
+  timestamp: BigInt!
+  blockNumber: BigInt!
+}
+
+# Global statistics
+type GlobalStats @entity {
+  id: ID!
+  totalContracts: BigInt!
+  totalGameItems: BigInt!
+  totalVaults: BigInt!
+  totalDeposits: BigDecimal!
+  totalWithdrawals: BigDecimal!
+  totalItemsCrafted: BigInt!
+  totalTransfers: BigInt!
+  lastUpdated: BigInt!
+}
+
+# Network information
+type Network @entity {
+  id: ID!
+  name: String!
+  chainId: BigInt!
+  blockNumber: BigInt!
+  timestamp: BigInt!
+}
+
+# Daily aggregation
+type DailyVaultStats @entity {
+  id: ID! # Format: vaultAddress-date
+  vault: Vault!
+  date: String!
+  dailyDeposits: BigDecimal!
+  dailyWithdrawals: BigDecimal!
+  dailyYield: BigDecimal!
+  depositCount: BigInt!
+  withdrawalCount: BigInt!
+  totalAssets: BigDecimal!
+  totalSupply: BigDecimal!
+  pricePerShare: BigDecimal!
+}
+
+type DailyGameItemsStats @entity {
+  id: ID! # Format: contractAddress-date
+  contract: Bytes!
+  date: String!
+  dailyTransfers: BigInt!
+  dailyItemsCrafted: BigInt!
+  uniqueUsers: BigInt!
+  totalTransfers: BigInt!
+  totalItemsCrafted: BigInt!
+  activeTokens: BigInt!
+}
